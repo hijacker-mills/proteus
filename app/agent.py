@@ -20,11 +20,19 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import time
 from datetime import datetime, timezone
 from typing import Any, AsyncGenerator
 
 from . import config, events, llm, profiles
+
+logger = logging.getLogger("proteus.agent")
+
+# What a student sees when the model call dies (dropped connection, provider
+# outage). The raw exception is a wall of litellm class names that means
+# nothing to them, so it goes to the log and they get a plain retry hint.
+FAILED_REPLY = "I lost my connection partway through that reply. Please send it again."
 
 # Added as the last message once a run is out of tool rounds or tool time, for
 # the one call that must answer with what it has.
@@ -280,7 +288,8 @@ async def run(
                 })
 
     except Exception as exc:
-        yield {"type": "error", "message": str(exc)}
+        logger.exception("run failed user=%s model=%s", user_id, active_model)
+        yield {"type": "error", "message": FAILED_REPLY}
 
 
 async def close() -> None:
