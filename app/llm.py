@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from typing import Any, AsyncGenerator
 
 import litellm
@@ -168,6 +169,8 @@ def _flatten_tool_history(messages: list[dict[str, Any]]) -> list[dict[str, Any]
             content = m.get("content")
             if not isinstance(content, str):
                 content = json.dumps(content)
+            # A passage that contains the closing tag must not end the block early.
+            content = re.sub(r"</(tool_result)", r"<\\/\1", content, flags=re.IGNORECASE)
             results.append(f"<tool_result name=\"{name}\" input={json.dumps(args)}>\n{content}\n</tool_result>")
             continue
         flush()

@@ -157,7 +157,8 @@ PROMPT_CACHING = os.environ.get("PROMPT_CACHING", "true").lower() not in ("0", "
 # Send tool calls and results to anthropic/* models as plain text. Sonnet 5.5
 # and Opus 5.5 hold a reply's text back until it is complete once the request
 # carries a tool result; as text it streams (llm._flatten_tool_history).
-ANTHROPIC_FLAT_TOOL_HISTORY = os.environ.get("ANTHROPIC_FLAT_TOOL_HISTORY", "false").lower() in ("1", "true", "yes")
+# On unless set. An explicit value must be 1/true/yes, so "off" or "" still disables it.
+ANTHROPIC_FLAT_TOOL_HISTORY = os.environ.get("ANTHROPIC_FLAT_TOOL_HISTORY", "true").strip().lower() in ("1", "true", "yes")
 # Provider API keys are read by LiteLLM directly from the environment
 # (ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY, GROQ_API_KEY, …).
 # python-dotenv has already loaded them; nothing else to wire up here.
