@@ -1004,3 +1004,23 @@ def test_untimed_lecture_evidence_sends_no_passages():
     result = {"items": [{"id": "S1", "lectureId": "l6", "lectureTitle": "Lecture 6", "noteTitle": "Renal", "excerpt": "x"}]}
     ev = events.make_event("u1", "lecture_evidence", "ok", 400, {"query": "renal"}, result)
     assert "passages" not in ev["data"]
+
+
+def test_anthropic_flat_tool_history_defaults_true(monkeypatch):
+    import importlib
+    import dotenv
+    from app import config
+
+    monkeypatch.setattr(dotenv, "load_dotenv", lambda *a, **kw: False)
+    try:
+        monkeypatch.delenv("ANTHROPIC_FLAT_TOOL_HISTORY", raising=False)
+        importlib.reload(config)
+        assert config.ANTHROPIC_FLAT_TOOL_HISTORY is True
+
+        for disabled in ("false", "0", "no", " FALSE "):
+            monkeypatch.setenv("ANTHROPIC_FLAT_TOOL_HISTORY", disabled)
+            importlib.reload(config)
+            assert config.ANTHROPIC_FLAT_TOOL_HISTORY is False, disabled
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)
